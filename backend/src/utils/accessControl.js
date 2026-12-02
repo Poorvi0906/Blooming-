@@ -1,4 +1,5 @@
 const Class = require('../models/Class');
+const Student = require('../models/Student');
 
 /**
  * Returns all class IDs assigned to a teacher (from Class.teachers or User.assignedClasses).
@@ -38,8 +39,27 @@ const canAccessStudent = async (user, student) => {
   return false;
 };
 
+/**
+ * Allows Admin, assigned Teacher, or Parent with an active child in the class.
+ */
+const canAccessClassChat = async (user, classId) => {
+  if (!user || !classId) return false;
+  if (user.role === 'admin') return true;
+  if (user.role === 'teacher') return canAccessClass(user, classId);
+  if (user.role === 'parent') {
+    const hasChild = await Student.exists({
+      parents: user._id,
+      classId,
+      status: 'active',
+    });
+    return Boolean(hasChild);
+  }
+  return false;
+};
+
 module.exports = {
   getTeacherClassIds,
   canAccessClass,
   canAccessStudent,
+  canAccessClassChat,
 };

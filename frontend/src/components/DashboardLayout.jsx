@@ -10,6 +10,7 @@ const ROLE_LINKS = {
     { to: '/admin/classes', label: 'Classes' },
     { to: '/admin/activities', label: 'Activities' },
     { to: '/admin/announcements', label: 'Announcements' },
+    { to: '/admin/chat', label: 'Class Chat' },
   ],
   teacher: [
     { to: '/teacher', label: 'Overview', end: true },
@@ -17,6 +18,8 @@ const ROLE_LINKS = {
     { to: '/teacher/sessions', label: 'Activity Sessions' },
     { to: '/teacher/observations', label: 'Observations' },
     { to: '/teacher/progress', label: 'Student Progress' },
+    { to: '/teacher/parent-notes', label: 'Parent Notes' },
+    { to: '/teacher/chat', label: 'Class Chat' },
     { to: '/teacher/announcements', label: 'Announcements' },
   ],
   parent: [
@@ -24,6 +27,8 @@ const ROLE_LINKS = {
     { to: '/parent/progress', label: 'Development Progress' },
     { to: '/parent/attendance', label: 'Attendance' },
     { to: '/parent/activities', label: 'Activities & Feedback' },
+    { to: '/parent/daily-feedback', label: 'Daily Feedback' },
+    { to: '/parent/chat', label: 'Class Chat' },
     { to: '/parent/announcements', label: 'Announcements' },
   ],
 };

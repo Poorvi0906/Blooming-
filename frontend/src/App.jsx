@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
 import AnnouncementsPage from './pages/shared/AnnouncementsPage';
+import ChatRoomPage from './pages/shared/ChatRoomPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import StudentsPage from './pages/admin/StudentsPage';
 import TeachersPage from './pages/admin/TeachersPage';
@@ -15,10 +16,12 @@ import AttendancePage from './pages/teacher/AttendancePage';
 import ActivitySessionsPage from './pages/teacher/ActivitySessionsPage';
 import ObservationsPage from './pages/teacher/ObservationsPage';
 import ClassProgressPage from './pages/teacher/ClassProgressPage';
+import ParentNotesPage from './pages/teacher/ParentNotesPage';
 import ParentDashboard from './pages/parent/ParentDashboard';
 import ChildProgressPage from './pages/parent/ChildProgressPage';
 import ChildAttendancePage from './pages/parent/ChildAttendancePage';
 import ChildActivitiesPage from './pages/parent/ChildActivitiesPage';
+import ParentFeedbackPage from './pages/parent/ParentFeedbackPage';
 
 function App() {
   return (
@@ -77,6 +80,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/admin/chat"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ChatRoomPage />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/teacher"
@@ -119,6 +130,22 @@ function App() {
             }
           />
           <Route
+            path="/teacher/parent-notes"
+            element={
+              <ProtectedRoute allowedRoles={['teacher']}>
+                <ParentNotesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teacher/chat"
+            element={
+              <ProtectedRoute allowedRoles={['teacher']}>
+                <ChatRoomPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/teacher/announcements"
             element={
               <ProtectedRoute allowedRoles={['teacher']}>
@@ -156,6 +183,22 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['parent']}>
                 <ChildActivitiesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/parent/daily-feedback"
+            element={
+              <ProtectedRoute allowedRoles={['parent']}>
+                <ParentFeedbackPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/parent/chat"
+            element={
+              <ProtectedRoute allowedRoles={['parent']}>
+                <ChatRoomPage />
               </ProtectedRoute>
             }
           />

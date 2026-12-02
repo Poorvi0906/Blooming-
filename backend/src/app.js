@@ -11,6 +11,8 @@ const activitySessionRoutes = require('./routes/activitySessionRoutes');
 const observationRoutes = require('./routes/observationRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
+const parentFeedbackRoutes = require('./routes/parentFeedbackRoutes');
+const chatRoutes = require('./routes/chatRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -48,6 +50,8 @@ app.use('/api/activity-sessions', activitySessionRoutes);
 app.use('/api/observations', observationRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/announcements', announcementRoutes);
+app.use('/api/parent-feedback', parentFeedbackRoutes);
+app.use('/api/chat', chatRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
