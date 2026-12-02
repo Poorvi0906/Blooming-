@@ -2,8 +2,6 @@
 
 ## 1. Approved Educational Observation Rubric (Non-Clinical)
 
-Used by Teachers in **Module 7 (Observations)** and aggregated in **Module 8 (Analytics)**:
-
 | Level | Label | Educational Meaning |
 | :---: | :--- | :--- |
 | **1** | **Emerging** | Needs guidance and encouragement to participate or try the skill. |
@@ -11,11 +9,7 @@ Used by Teachers in **Module 7 (Observations)** and aggregated in **Module 8 (An
 | **3** | **Confident** | Demonstrates the skill consistently and comfortably in classroom activities. |
 | **4** | **Flourishing** | Demonstrates strong initiative, consistency, and independent engagement. |
 
-### Analytics Integrity Rules
-- Only developmental areas relevant to an activity are rated.
-- Area averages are computed strictly from recorded `Observation` documents.
-- **Missing observations are returned as `null` ("Not yet observed") and never treated as `0`.**
-- No medical diagnoses, clinical labels, or competitive child rankings are generated.
+- Areas without observations return `averageLevel: null` (*"Not yet observed"*) and are **never** treated as `0`.
 
 ---
 
@@ -23,9 +17,9 @@ Used by Teachers in **Module 7 (Observations)** and aggregated in **Module 8 (An
 
 | Condition / Rubric Item | Requirement | Status |
 | :--- | :--- | :--- |
-| Public Deployment (Vercel + Render + Atlas) | Avoids 70% cap | Planned (Phase 10) |
-| GitHub Repository + >= 15 Meaningful Commits | Target ~25 commits (avoids 60% cap & -2 deduction) | In Progress |
-| JWT Authentication & RBAC | Avoids -2 deduction | Planned (Phase 4) |
-| All 10 Modules Complete | Avoids 50% cap | In Progress |
-| Viva & Implementation Explanation | Student can explain all files & flows | Incremental (`viva-guide.md`) |
-| **Faculty Clarification Flag** | Lesson Plan Table-5 (SEE Viva, p. 21) mentions *React Native*, whereas Modules 1–5 & CO1 specify *React.js*. Keeping **React.js** per MERN stack; flag for faculty confirmation. | Flagged |
+| All 10 Core Modules | Auth, Student, Teacher, Class, Attendance, Activity, Observation, Analytics, Parent Dashboard, Announcements | **Complete** |
+| JWT Authentication & RBAC | `bcryptjs` password hashing, JWT `protect`, `authorizeRoles`, and record-level `accessControl.js` | **Complete & Verified (`401`/`403`)** |
+| GitHub Repository & >= 15 Meaningful Commits | `https://github.com/Poorvi0906/Blooming-.git` with 15+ milestone commits | **Complete & Pushed** |
+| Documentation & Postman Evidence | Architecture, ER diagram, wireframes, API contracts, Postman collection, test log, viva guide | **Complete** |
+| Public Deployment (Atlas + Render + Vercel) | Live URLs configured using `docs/deployment.md` | **Guide Ready (Awaiting Student Cloud Setup)** |
+| **Faculty Clarification Flag** | Lesson Plan Table-5 (SEE Viva, p. 21) mentions *React Native*, whereas Modules 1–5 & CO1 specify *React.js*. Implemented in **React.js** per MERN stack. | **Flagged for Faculty** |
