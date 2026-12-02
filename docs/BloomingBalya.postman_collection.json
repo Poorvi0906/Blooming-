@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "Bloomingಬಾಲ್ಯ — Full Stack API",
+    "_postman_id": "bloomingbalya-cs3303-collection",
+    "description": "Complete REST API collection for Bloomingಬಾಲ್ಯ (Preschool Management and Child Development Analytics)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Login (Admin / Teacher / Parent)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bloomingbalya.edu\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users (Teachers & Parents)",
+      "item": [
+        {
+          "name": "List Teachers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users?role=teacher"
+          }
+        },
+        {
+          "name": "Create Teacher or Parent",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Teacher\",\n  \"email\": \"demo.teacher@bloomingbalya.edu\",\n  \"password\": \"Teacher@123\",\n  \"role\": \"teacher\",\n  \"phone\": \"9800000099\"\n}"
+            },
+            "url": "{{baseUrl}}/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Classes & Students",
+      "item": [
+        {
+          "name": "List Classes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/classes"
+          }
+        },
+        {
+          "name": "List Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/students"
+          }
+        },
+        {
+          "name": "Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"admissionNumber\": \"BB-2026-099\",\n  \"firstName\": \"Ishaan\",\n  \"lastName\": \"Verma\",\n  \"dateOfBirth\": \"2023-04-12\",\n  \"gender\": \"male\"\n}"
+            },
+            "url": "{{baseUrl}}/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Attendance & Activities",
+      "item": [
+        {
+          "name": "Mark Class Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classId\": \"<CLASS_ID>\",\n  \"date\": \"2026-12-02\",\n  \"records\": [{ \"studentId\": \"<STUDENT_ID>\", \"status\": \"present\" }]\n}"
+            },
+            "url": "{{baseUrl}}/attendance"
+          }
+        },
+        {
+          "name": "List Activity Catalogue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/activities"
+          }
+        },
+        {
+          "name": "Log Activity Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityId\": \"<ACTIVITY_ID>\",\n  \"classId\": \"<CLASS_ID>\",\n  \"date\": \"2026-12-02\",\n  \"participants\": [\"<STUDENT_ID>\"],\n  \"notes\": \"Engaged storytelling session\"\n}"
+            },
+            "url": "{{baseUrl}}/activity-sessions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Observations, Analytics & Announcements",
+      "item": [
+        {
+          "name": "Create Observation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"<STUDENT_ID>\",\n  \"date\": \"2026-12-02\",\n  \"ratings\": [{ \"area\": \"Communication\", \"level\": 3 }],\n  \"feedback\": \"Expressed ideas clearly during storytelling.\"\n}"
+            },
+            "url": "{{baseUrl}}/observations"
+          }
+        },
+        {
+          "name": "Get Student Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/student/<STUDENT_ID>"
+          }
+        },
+        {
+          "name": "Get Preschool Overview (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/analytics/overview"
+          }
+        },
+        {
+          "name": "List Announcements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/announcements"
+          }
+        }
+      ]
+    }
+  ]
+}
