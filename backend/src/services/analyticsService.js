@@ -118,17 +118,64 @@ const computeStudentAnalytics = async (studentId, { from, to } = {}) => {
 };
 
 const computeClassAnalytics = async (classId) => {
-  const [studentCount, sessionCount, observations] = await Promise.all([
-    Student.countDocuments({ classId, status: 'active' }),
+  const [students, sessionCount, observations] = await Promise.all([
+    Student.find({ classId, status: 'active' })
+      .select('firstName lastName admissionNumber')
+      .sort({ firstName: 1, lastName: 1 })
+      .lean(),
     ActivitySession.countDocuments({ classId }),
     Observation.find({ classId }).lean(),
   ]);
 
+  const obsByStudent = new Map();
+  observations.forEach((obs) => {
+    const sid = obs.studentId.toString();
+    if (!obsByStudent.has(sid)) {
+      obsByStudent.set(sid, []);
+    }
+    obsByStudent.get(sid).push(obs);
+  });
+
+  const studentOverview = students.map((stu) => {
+    const stuObs = obsByStudent.get(stu._id.toString()) || [];
+    const areaStats = summarizeAreas(stuObs);
+
+    let totalSum = 0;
+    let totalRatings = 0;
+    stuObs.forEach((obs) => {
+      (obs.ratings || []).forEach((r) => {
+        totalSum += r.level;
+        totalRatings += 1;
+      });
+    });
+
+    const overallAverage =
+      totalRatings > 0 ? Number((totalSum / totalRatings).toFixed(2)) : null;
+
+    const focusAreas = areaStats
+      .filter((a) => a.averageLevel !== null && a.averageLevel <= 2.5)
+      .map((a) => ({ area: a.area, averageLevel: a.averageLevel }));
+
+    const needsSupport =
+      overallAverage !== null && (overallAverage < 2.5 || focusAreas.length > 0);
+
+    return {
+      studentId: stu._id,
+      name: `${stu.firstName} ${stu.lastName}`,
+      admissionNumber: stu.admissionNumber,
+      observationCount: stuObs.length,
+      overallAverage,
+      focusAreas,
+      needsSupport,
+    };
+  });
+
   return {
-    studentCount,
+    studentCount: students.length,
     sessionCount,
     totalObservations: observations.length,
     areaSummary: summarizeAreas(observations),
+    studentOverview,
     rubric: OBSERVATION_RUBRIC,
     disclaimer: DISCLAIMER,
   };
