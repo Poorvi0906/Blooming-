@@ -1,6 +1,16 @@
 const express = require('express');
 const cors = require('cors');
 const healthRoutes = require('./routes/healthRoutes');
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
+const classRoutes = require('./routes/classRoutes');
+const studentRoutes = require('./routes/studentRoutes');
+const attendanceRoutes = require('./routes/attendanceRoutes');
+const activityRoutes = require('./routes/activityRoutes');
+const activitySessionRoutes = require('./routes/activitySessionRoutes');
+const observationRoutes = require('./routes/observationRoutes');
+const analyticsRoutes = require('./routes/analyticsRoutes');
+const announcementRoutes = require('./routes/announcementRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -28,6 +38,16 @@ app.use(express.json());
 
 // Routes
 app.use('/api/health', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/classes', classRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/activities', activityRoutes);
+app.use('/api/activity-sessions', activitySessionRoutes);
+app.use('/api/observations', observationRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/announcements', announcementRoutes);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
