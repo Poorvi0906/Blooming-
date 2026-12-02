@@ -10,6 +10,8 @@ const Activity = require('../models/Activity');
 const ActivitySession = require('../models/ActivitySession');
 const Observation = require('../models/Observation');
 const Announcement = require('../models/Announcement');
+const ParentFeedback = require('../models/ParentFeedback');
+const ChatMessage = require('../models/ChatMessage');
 
 const runSeed = async () => {
   const connected = await connectDB();
@@ -18,8 +20,9 @@ const runSeed = async () => {
     process.exit(1);
   }
 
-  // Clear existing demo collections for a clean, repeatable dataset
   await Promise.all([
+    ChatMessage.deleteMany({}),
+    ParentFeedback.deleteMany({}),
     Announcement.deleteMany({}),
     Observation.deleteMany({}),
     ActivitySession.deleteMany({}),
@@ -96,45 +99,37 @@ const runSeed = async () => {
   teacher2.assignedClasses = [lkg._id];
   await Promise.all([teacher1.save(), teacher2.save()]);
 
-  const [aarav, diya, vivaan, sara] = await Student.create([
-    {
-      admissionNumber: 'BB-2026-001',
-      firstName: 'Aarav',
-      lastName: 'Kulkarni',
-      dateOfBirth: new Date('2023-03-15'),
-      gender: 'male',
-      classId: nursery._id,
-      parents: [parent1._id],
-      notes: 'Enjoys picture books and block building',
-    },
-    {
-      admissionNumber: 'BB-2026-002',
-      firstName: 'Diya',
-      lastName: 'Shetty',
-      dateOfBirth: new Date('2023-05-22'),
-      gender: 'female',
-      classId: nursery._id,
-      parents: [parent2._id],
-    },
-    {
-      admissionNumber: 'BB-2026-003',
-      firstName: 'Vivaan',
-      lastName: 'Kulkarni',
-      dateOfBirth: new Date('2022-01-10'),
-      gender: 'male',
-      classId: lkg._id,
-      parents: [parent1._id],
-    },
-    {
-      admissionNumber: 'BB-2026-004',
-      firstName: 'Sara',
-      lastName: 'Menon',
-      dateOfBirth: new Date('2022-07-08'),
-      gender: 'female',
-      classId: lkg._id,
-      parents: [],
-    },
-  ]);
+  // 15 fictional students (8 in Nursery A, 7 in LKG B)
+  const studentSpecs = [
+    { adm: 'BB-2026-001', first: 'Aarav', last: 'Kulkarni', dob: '2023-03-15', gender: 'male', cls: nursery._id, parents: [parent1._id], ratings: [4, 3], feedback: 'Expressed ideas clearly and engaged warmly in group play.' },
+    { adm: 'BB-2026-002', first: 'Diya', last: 'Shetty', dob: '2023-05-22', gender: 'female', cls: nursery._id, parents: [parent2._id], ratings: [2, 2], feedback: 'Shy during circle time; needs gentle encouragement to speak up.' },
+    { adm: 'BB-2026-003', first: 'Ishaan', last: 'Verma', dob: '2023-02-11', gender: 'male', cls: nursery._id, parents: [], ratings: [3, 4], feedback: 'Very creative with colours and cooperative with peers.' },
+    { adm: 'BB-2026-004', first: 'Anvi', last: 'Desai', dob: '2023-06-18', gender: 'female', cls: nursery._id, parents: [], ratings: [2, 3], feedback: 'Developing motor coordination; enjoys rhythm activities.' },
+    { adm: 'BB-2026-005', first: 'Kabir', last: 'Joshi', dob: '2023-01-29', gender: 'male', cls: nursery._id, parents: [], ratings: [1, 2], feedback: 'Needs extra support focusing on group instructions and sharing.' },
+    { adm: 'BB-2026-006', first: 'Myra', last: 'Bhat', dob: '2023-04-04', gender: 'female', cls: nursery._id, parents: [], ratings: [4, 4], feedback: 'Flourishing in storytelling and independent tidy-up.' },
+    { adm: 'BB-2026-007', first: 'Reyansh', last: 'Patel', dob: '2023-07-09', gender: 'male', cls: nursery._id, parents: [], ratings: [3, 3], feedback: 'Participates comfortably in building block tasks.' },
+    { adm: 'BB-2026-008', first: 'Saanvi', last: 'Rao', dob: '2023-08-14', gender: 'female', cls: nursery._id, parents: [], ratings: null, feedback: '' },
+
+    { adm: 'BB-2026-009', first: 'Vivaan', last: 'Kulkarni', dob: '2022-01-10', gender: 'male', cls: lkg._id, parents: [parent1._id], ratings: [4, 3], feedback: 'Solved pattern puzzles independently with strong focus.' },
+    { adm: 'BB-2026-010', first: 'Sara', last: 'Menon', dob: '2022-07-08', gender: 'female', cls: lkg._id, parents: [], ratings: [2, 2], feedback: 'Needs encouragement in problem-solving and group games.' },
+    { adm: 'BB-2026-011', first: 'Arjun', last: 'Reddy', dob: '2022-03-25', gender: 'male', cls: lkg._id, parents: [], ratings: [3, 4], feedback: 'Helpful teammate during block building and outdoor play.' },
+    { adm: 'BB-2026-012', first: 'Kiara', last: 'Sharma', dob: '2022-05-12', gender: 'female', cls: lkg._id, parents: [], ratings: [3, 3], feedback: 'Consistent participation across craft and storytelling.' },
+    { adm: 'BB-2026-013', first: 'Aditya', last: 'Kamath', dob: '2022-09-02', gender: 'male', cls: lkg._id, parents: [], ratings: [2, 1], feedback: 'Needs extra support with fine motor grip and task completion.' },
+    { adm: 'BB-2026-014', first: 'Navya', last: 'Gowda', dob: '2022-04-19', gender: 'female', cls: lkg._id, parents: [], ratings: [4, 4], feedback: 'Leads group rhymes enthusiastically and helps classmates.' },
+    { adm: 'BB-2026-015', first: 'Rohan', last: 'Iyer', dob: '2022-11-01', gender: 'male', cls: lkg._id, parents: [], ratings: null, feedback: '' },
+  ];
+
+  const students = await Student.create(
+    studentSpecs.map((s) => ({
+      admissionNumber: s.adm,
+      firstName: s.first,
+      lastName: s.last,
+      dateOfBirth: new Date(s.dob),
+      gender: s.gender,
+      classId: s.cls,
+      parents: s.parents,
+    }))
+  );
 
   const [storytelling, drawing, blocks, outdoor, puzzles] = await Activity.create([
     {
@@ -174,112 +169,115 @@ const runSeed = async () => {
     },
   ]);
 
+  const nurseryStudents = students.filter((s) => s.classId.toString() === nursery._id.toString());
+  const lkgStudents = students.filter((s) => s.classId.toString() === lkg._id.toString());
+
   await Attendance.create([
-    {
-      classId: nursery._id,
-      date: '2026-11-28',
-      markedBy: teacher1._id,
-      records: [
-        { studentId: aarav._id, status: 'present' },
-        { studentId: diya._id, status: 'present' },
-      ],
-    },
     {
       classId: nursery._id,
       date: '2026-12-01',
       markedBy: teacher1._id,
-      records: [
-        { studentId: aarav._id, status: 'present' },
-        { studentId: diya._id, status: 'late', note: 'Arrived 10 mins late' },
-      ],
+      records: nurseryStudents.map((s, idx) => ({
+        studentId: s._id,
+        status: idx === 1 ? 'late' : idx === 7 ? 'absent' : 'present',
+      })),
     },
     {
       classId: lkg._id,
       date: '2026-12-01',
       markedBy: teacher2._id,
-      records: [
-        { studentId: vivaan._id, status: 'present' },
-        { studentId: sara._id, status: 'absent', note: 'Family trip' },
-      ],
+      records: lkgStudents.map((s, idx) => ({
+        studentId: s._id,
+        status: idx === 1 ? 'absent' : 'present',
+      })),
     },
   ]);
 
-  const [ses1, ses2, ses3] = await ActivitySession.create([
+  const [sesNursery, sesLkg] = await ActivitySession.create([
     {
       activityId: storytelling._id,
       classId: nursery._id,
       teacherId: teacher1._id,
-      date: '2026-11-28',
-      participants: [aarav._id, diya._id],
-      notes: 'Children retold the story using animal puppets.',
-    },
-    {
-      activityId: drawing._id,
-      classId: nursery._id,
-      teacherId: teacher1._id,
       date: '2026-12-01',
-      participants: [aarav._id, diya._id],
-      notes: 'Explored leaf prints and primary colour mixing.',
+      participants: nurseryStudents.map((s) => s._id),
+      notes: 'Animal puppet storytelling circle.',
     },
     {
       activityId: puzzles._id,
       classId: lkg._id,
       teacherId: teacher2._id,
       date: '2026-12-01',
-      participants: [vivaan._id],
-      notes: 'Completed 8-piece animal pattern puzzle.',
+      participants: lkgStudents.map((s) => s._id),
+      notes: 'Pattern matching and teamwork.',
     },
   ]);
 
-  await Observation.create([
-    {
-      studentId: aarav._id,
-      classId: nursery._id,
-      teacherId: teacher1._id,
-      activitySessionId: ses1._id,
-      date: '2026-11-28',
-      ratings: [
-        { area: 'Communication', level: 3 },
-        { area: 'Social participation', level: 3 },
-      ],
-      feedback: 'Aarav spoke clearly when describing his favourite animal and waited for his turn.',
-    },
-    {
-      studentId: aarav._id,
-      classId: nursery._id,
-      teacherId: teacher1._id,
-      activitySessionId: ses2._id,
+  const obsDocs = [];
+  studentSpecs.forEach((spec, idx) => {
+    if (!spec.ratings) return;
+    const stu = students[idx];
+    const isNursery = spec.cls.toString() === nursery._id.toString();
+    obsDocs.push({
+      studentId: stu._id,
+      classId: spec.cls,
+      teacherId: isNursery ? teacher1._id : teacher2._id,
+      activitySessionId: isNursery ? sesNursery._id : sesLkg._id,
       date: '2026-12-01',
       ratings: [
-        { area: 'Creativity', level: 4 },
-        { area: 'Motor skills', level: 3 },
-        { area: 'Communication', level: 4 },
+        { area: isNursery ? 'Communication' : 'Problem-solving', level: spec.ratings[0] },
+        { area: isNursery ? 'Social participation' : 'Motor skills', level: spec.ratings[1] },
       ],
-      feedback: 'Combined colours imaginatively and explained his leaf artwork enthusiastically.',
-    },
+      feedback: spec.feedback,
+    });
+  });
+
+  // Add a second historical date for Aarav so progress trend chart shows multi-day growth
+  obsDocs.push({
+    studentId: students[0]._id,
+    classId: nursery._id,
+    teacherId: teacher1._id,
+    activitySessionId: sesNursery._id,
+    date: '2026-11-28',
+    ratings: [
+      { area: 'Communication', level: 3 },
+      { area: 'Creativity', level: 4 },
+    ],
+    feedback: 'Shared imaginative story ideas during morning circle.',
+  });
+
+  await Observation.create(obsDocs);
+
+  await ParentFeedback.create([
     {
-      studentId: diya._id,
+      studentId: students[0]._id,
       classId: nursery._id,
-      teacherId: teacher1._id,
-      activitySessionId: ses1._id,
-      date: '2026-11-28',
-      ratings: [
-        { area: 'Communication', level: 2 },
-        { area: 'Social participation', level: 3 },
-      ],
-      feedback: 'Listened attentively and shared crayons happily with peers.',
+      parentId: parent1._id,
+      date: '2026-12-02',
+      mood: 'Happy',
+      feedback: 'Slept well and was excited to talk about the puppet story at home.',
     },
     {
-      studentId: vivaan._id,
-      classId: lkg._id,
-      teacherId: teacher2._id,
-      activitySessionId: ses3._id,
-      date: '2026-12-01',
-      ratings: [
-        { area: 'Problem-solving', level: 4 },
-        { area: 'Independence', level: 3 },
-      ],
-      feedback: 'Solved pattern puzzles independently with focused persistence.',
+      studentId: students[1]._id,
+      classId: nursery._id,
+      parentId: parent2._id,
+      date: '2026-12-02',
+      mood: 'Calm',
+      feedback: 'Practised rhymes at home; still warming up to larger groups.',
+    },
+  ]);
+
+  await ChatMessage.create([
+    {
+      classId: nursery._id,
+      senderId: teacher1._id,
+      senderRole: 'teacher',
+      message: 'Good morning parents! Tomorrow we have Nature Finger Painting — please send an apron.',
+    },
+    {
+      classId: nursery._id,
+      senderId: parent1._id,
+      senderRole: 'parent',
+      message: 'Thank you Ms. Ananya! Will pack Aarav’s apron.',
     },
   ]);
 
@@ -300,7 +298,7 @@ const runSeed = async () => {
     },
   ]);
 
-  console.log('Seed completed successfully! Demo accounts:');
+  console.log(`Seed completed! Created ${students.length} students across 2 classes.`);
   console.log('Admin:   admin@bloomingbalya.edu / Admin@123');
   console.log('Teacher: ananya.teacher@bloomingbalya.edu / Teacher@123');
   console.log('Parent:  rohan.parent@bloomingbalya.edu / Parent@123');
